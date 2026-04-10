@@ -1,0 +1,15 @@
+# node modules
+node_modules/
+
+# env files (DO NOT PUSH)
+.env
+
+# database file (optional but recommended)
+vsms.db
+
+# logs
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

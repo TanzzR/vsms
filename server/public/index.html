@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VSMS — Full Stack Frontend</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,300;600&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --bg:#f5f3ee;--surface:#fff;--surface2:#f0ede7;--border:#dcd9d0;
+  --accent:#1a3a5c;--accent2:#c0392b;--accent3:#1e6641;--warn:#7d5a00;
+  --text:#1a1916;--muted:#6b6860;--faint:#a8a49c;
+  --r:8px;--sh:0 2px 8px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}
+/* SIDEBAR */
+.sb{width:220px;min-width:220px;background:var(--accent);color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo h1{font-family:'Fraunces',serif;font-size:17px;font-weight:600}
+.sb-logo small{font-family:'IBM Plex Mono',monospace;font-size:10px;opacity:.55;letter-spacing:.08em}
+.ng{padding:11px 0 3px 14px;font-size:10px;font-weight:600;letter-spacing:.12em;opacity:.45;text-transform:uppercase;font-family:'IBM Plex Mono',monospace}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:13px;cursor:pointer;transition:background .15s;opacity:.72;border-left:2px solid transparent}
+.ni:hover{background:rgba(255,255,255,.08);opacity:1}
+.ni.active{background:rgba(255,255,255,.13);opacity:1;border-left-color:#fff}
+.ni .ic{font-size:14px;width:18px}
+.nbadge{margin-left:auto;background:rgba(255,255,255,.18);font-size:10px;font-family:'IBM Plex Mono',monospace;padding:1px 6px;border-radius:10px}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 22px;height:50px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar h2{font-family:'Fraunces',serif;font-size:16px;font-weight:600}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.api-status{display:flex;align-items:center;gap:6px;font-size:11px;font-family:'IBM Plex Mono',monospace}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.ok{background:#1e6641;box-shadow:0 0 6px #1e6641}
+.dot.err{background:#c0392b}
+.dot.checking{background:#7d5a00;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.content{flex:1;overflow-y:auto;padding:22px}
+/* SECTION */
+.sec{display:none}.sec.active{display:block}
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:18px;overflow:hidden;box-shadow:var(--sh)}
+.ch{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.ct{font-family:'Fraunces',serif;font-size:13px;font-weight:600}
+.cb{padding:16px}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc:nth-child(1)::after{background:var(--accent)}
+.sc:nth-child(2)::after{background:var(--accent3)}
+.sc:nth-child(3)::after{background:var(--warn)}
+.sc:nth-child(4)::after{background:var(--accent2)}
+.sv{font-family:'Fraunces',serif;font-size:26px;font-weight:300;line-height:1;margin:5px 0 2px}
+.sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:'IBM Plex Mono',monospace}
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fg label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-family:'IBM Plex Mono',monospace}
+.fg input,.fg select,.fg textarea{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-family:'Inter',sans-serif;font-size:12px;color:var(--text);outline:none;transition:border-color .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg textarea{resize:vertical;min-height:58px}
+.fr{display:grid;gap:10px;margin-bottom:2px}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:1fr 1fr 1fr}
+.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.sp2{grid-column:span 2}
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.bp{background:var(--accent);color:#fff}.bp:hover{background:#0f2640}
+.bs{background:var(--accent3);color:#fff}.bs:hover{opacity:.85}
+.bd{background:transparent;color:var(--accent2);border:1px solid var(--accent2)}.bd:hover{background:var(--accent2);color:#fff}
+.bg{background:transparent;color:var(--muted);border:1px solid var(--border)}.bg:hover{border-color:var(--accent);color:var(--accent)}
+.bw{background:var(--warn);color:#fff}.bw:hover{opacity:.85}
+.bsm{padding:4px 9px;font-size:11px}
+.br{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 11px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap;background:var(--surface2)}
+td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(26,58,92,.03)}
+.mono{font-family:'IBM Plex Mono',monospace}
+/* BADGE */
+.b{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.bbl{background:#dce8f5;color:#1a3a5c}
+.bgr{background:#d5eddf;color:#1e6641}
+.byw{background:#fdf3d0;color:#7d5a00}
+.brd{background:#fadddd;color:#c0392b}
+.bgy{background:var(--surface2);color:var(--muted)}
+.bpu{background:#ede8f5;color:#5b3b8c}
+/* TOAST */
+.toasts{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent3);border-radius:var(--r);padding:10px 14px;font-size:12px;min-width:240px;box-shadow:var(--sh);animation:su .22s ease;display:flex;align-items:center;gap:8px}
+.toast.err{border-left-color:var(--accent2)}
+@keyframes su{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:1000;display:none;align-items:center;justify-content:center}
+.ov.open{display:flex}
+.modal{background:var(--surface);border-radius:10px;width:680px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.mh{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.mh h3{font-family:'Fraunces',serif;font-size:14px;font-weight:600}
+.mc{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}.mc:hover{color:var(--accent2)}
+.mb{padding:18px}
+.mf{padding:10px 18px;border-top:1px solid var(--border);display:flex;gap:7px;justify-content:flex-end}
+/* LOADING */
+.loading{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* EMPTY */
+.empty{text-align:center;padding:36px;color:var(--muted)}
+.empty-ic{font-size:32px;margin-bottom:8px}
+/* API CONFIG */
+.api-cfg{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:12px}
+.api-cfg input{flex:1;border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--surface)}
+/* INVOICE */
+.inv-print{background:#fff;color:#111;border-radius:var(--r);padding:24px;font-family:'Inter',sans-serif;font-size:12px}
+.inv-print h2{color:#1a3a5c;font-family:'Fraunces',serif;border-bottom:2px solid #1a3a5c;padding-bottom:6px;margin-bottom:12px;font-size:16px}
+.inv-tbl{width:100%;border-collapse:collapse;margin:10px 0}
+.inv-tbl th{background:#1a3a5c;color:#fff;padding:6px 9px;text-align:left;font-size:11px}
+.inv-tbl td{padding:6px 9px;border-bottom:1px solid #eee;font-size:11px}
+/* PROGRESS */
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-lbl{font-size:11px;width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.bar-bg{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px;transition:width .7s}
+.bar-v{font-family:'IBM Plex Mono',monospace;font-size:10px;width:36px;text-align:right}
+/* SCHEMA */
+.schema-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;font-size:11px}
+.sth{padding:8px 10px;color:#fff;font-family:'Fraunces',serif;font-size:12px;font-weight:600}
+.sf{padding:4px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace}
+.sf:last-child{border-bottom:none}
+.sf.pk{background:#d5eddf}.sf.fk{background:#fdf3d0}
+.ft{font-size:10px;color:var(--muted)}
+.fk-tag{background:#fdf3d0;color:#7d5a00;padding:1px 4px;border-radius:3px;font-size:9px;font-weight:700;margin-left:3px}
+.pk-tag{background:#d5eddf;color:#1e6641;padding:1px 4px;border-radius:3px;font-size:9px;font-weight:700;margin-left:3px}
+/* SQL LOG */
+.sql-box{background:#1a1916;border-radius:var(--r);padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a8c5a0;max-height:220px;overflow-y:auto;line-height:1.7}
+.kw{color:#8bb9e8}.str{color:#f0a862}.num{color:#c8a6f0}.cmt{color:#55534e}.ok{color:#7ec89a}.er{color:#e87c7c}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-logo">
+    <h1>🚗 VSMS</h1>
+    <small>FULL STACK — LIVE API</small>
+  </div>
+  <div class="ng">Dashboard</div>
+  <div class="ni active" onclick="go('dashboard',this)"><span class="ic">📊</span>Dashboard</div>
+  <div class="ng">Records</div>
+  <div class="ni" onclick="go('customers',this)"><span class="ic">👤</span>Customers<span class="nbadge" id="nb-c">—</span></div>
+  <div class="ni" onclick="go('vehicles',this)"><span class="ic">🚘</span>Vehicles<span class="nbadge" id="nb-v">—</span></div>
+  <div class="ni" onclick="go('mechanics',this)"><span class="ic">🔧</span>Mechanics<span class="nbadge" id="nb-m">—</span></div>
+  <div class="ni" onclick="go('appointments',this)"><span class="ic">📅</span>Appointments</div>
+  <div class="ng">Operations</div>
+  <div class="ni" onclick="go('jobcards',this)"><span class="ic">📋</span>Job Cards<span class="nbadge" id="nb-j">—</span></div>
+  <div class="ni" onclick="go('services',this)"><span class="ic">⚙️</span>Services</div>
+  <div class="ni" onclick="go('spareparts',this)"><span class="ic">🔩</span>Spare Parts</div>
+  <div class="ng">Finance</div>
+  <div class="ni" onclick="go('invoices',this)"><span class="ic">🧾</span>Invoices</div>
+  <div class="ng">Developer</div>
+  <div class="ni" onclick="go('sqllog',this)"><span class="ic">💾</span>API Log</div>
+  <div class="ni" onclick="go('schema',this)"><span class="ic">🗄️</span>DB Schema</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="pt">Dashboard</h2>
+    <div class="topbar-r">
+      <div class="api-status">
+        <div class="dot checking" id="api-dot"></div>
+        <span id="api-lbl">Connecting…</span>
+      </div>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--faint)" id="api-url-lbl">Live API</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- API Config Bar (always visible) -->
+    <div class="api-cfg">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">API Base URL:</span>
+      <input id="api-base" value="/api">
+      <button class="btn bg bsm" onclick="checkHealth()">🔗 Test Connection</button>
+      <span style="font-size:11px;color:var(--muted)">Make sure your Node.js server is running (npm run dev)</span>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="sec active" id="s-dashboard">
+      <div class="sg">
+        <div class="sc"><div style="font-size:20px;margin-bottom:4px">👤</div><div class="sv" id="st-c">—</div><div class="sl">Customers</div></div>
+        <div class="sc"><div style="font-size:20px;margin-bottom:4px">🚘</div><div class="sv" id="st-v">—</div><div class="sl">Vehicles</div></div>
+        <div class="sc"><div style="font-size:20px;margin-bottom:4px">📋</div><div class="sv" id="st-j">—</div><div class="sl">Open Jobs</div></div>
+        <div class="sc"><div style="font-size:20px;margin-bottom:4px">💰</div><div class="sv" id="st-r">—</div><div class="sl">Revenue</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card"><div class="ch"><span class="ct">Recent Job Cards</span></div><div class="cb" id="dash-jobs"><div class="loading"><div class="spinner"></div><br>Loading…</div></div></div>
+        <div class="card"><div class="ch"><span class="ct">Top Services</span></div><div class="cb" id="dash-svcs"><div class="loading"><div class="spinner"></div><br>Loading…</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card"><div class="ch"><span class="ct">⚠️ Low Stock Alert</span></div><div class="cb" id="dash-stock"><div class="loading"><div class="spinner"></div></div></div></div>
+        <div class="card"><div class="ch"><span class="ct">Revenue by Month</span></div><div class="cb" id="dash-rev"><div class="loading"><div class="spinner"></div></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== CUSTOMERS ===== -->
+    <div class="sec" id="s-customers">
+      <div class="card">
+        <div class="ch"><span class="ct">Add Customer</span></div>
+        <div class="cb">
+          <div class="fr c3">
+            <div class="fg"><label>First Name</label><input id="c-fn" placeholder="Rajesh"></div>
+            <div class="fg"><label>Last Name</label><input id="c-ln" placeholder="Kumar"></div>
+            <div class="fg"><label>Phone *</label><input id="c-ph" placeholder="9876543210" maxlength="15"></div>
+          </div>
+          <div class="fr c3">
+            <div class="fg"><label>Email</label><input id="c-em" type="email" placeholder="rajesh@gmail.com"></div>
+            <div class="fg"><label>City</label><input id="c-ct" placeholder="Chennai"></div>
+            <div class="fg"><label>Address</label><input id="c-ad" placeholder="12 Anna Nagar"></div>
+          </div>
+          <div class="br">
+            <button class="btn bp" onclick="addCustomer()">+ Add Customer</button>
+            <button class="btn bg" onclick="clearF(['c-fn','c-ln','c-ph','c-em','c-ct','c-ad'])">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Customer Records</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="s-cust" placeholder="Search name / phone…" style="border:1px solid var(--border);border-radius:5px;padding:5px 9px;font-size:11px;width:190px" oninput="searchCustomers(this.value)">
+            <button class="btn bg bsm" onclick="loadCustomers()">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>City</th><th>Vehicles</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="tb-c"><tr><td colspan="8"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== VEHICLES ===== -->
+    <div class="sec" id="s-vehicles">
+      <div class="card">
+        <div class="ch"><span class="ct">Register Vehicle</span></div>
+        <div class="cb">
+          <div class="fr c3">
+            <div class="fg"><label>Reg. Number *</label><input id="v-rg" placeholder="TN04AB1234"></div>
+            <div class="fg"><label>Make *</label><input id="v-mk" placeholder="Maruti Suzuki"></div>
+            <div class="fg"><label>Model *</label><input id="v-mo" placeholder="Swift Dzire"></div>
+          </div>
+          <div class="fr c4">
+            <div class="fg"><label>Year *</label><input id="v-yr" type="number" placeholder="2022" min="1990" max="2026"></div>
+            <div class="fg"><label>Fuel Type</label><select id="v-ft"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select></div>
+            <div class="fg"><label>Color</label><input id="v-cl" placeholder="Silver"></div>
+            <div class="fg"><label>Engine CC</label><input id="v-ec" type="number" placeholder="1197"></div>
+          </div>
+          <div class="fr c2">
+            <div class="fg"><label>Mileage (km)</label><input id="v-ml" type="number" placeholder="25000"></div>
+            <div class="fg"><label>Owner (Customer) *</label><select id="v-cid"><option value="">— Select Customer —</option></select></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addVehicle()">+ Register Vehicle</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Vehicle Registry</span>
+          <input id="s-veh" placeholder="Search reg / model…" style="border:1px solid var(--border);border-radius:5px;padding:5px 9px;font-size:11px;width:190px" oninput="searchVehicles(this.value)">
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Reg No.</th><th>Make & Model</th><th>Year</th><th>Fuel</th><th>Mileage</th><th>Owner</th><th>Actions</th></tr></thead><tbody id="tb-v"><tr><td colspan="8"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== MECHANICS ===== -->
+    <div class="sec" id="s-mechanics">
+      <div class="card">
+        <div class="ch"><span class="ct">Add Mechanic</span></div>
+        <div class="cb">
+          <div class="fr c3">
+            <div class="fg"><label>Full Name *</label><input id="m-nm" placeholder="Suresh Babu"></div>
+            <div class="fg"><label>Phone *</label><input id="m-ph" placeholder="9111222333"></div>
+            <div class="fg"><label>Specialization</label><input id="m-sp" placeholder="Engine & Transmission"></div>
+          </div>
+          <div class="fr c3">
+            <div class="fg"><label>Experience (Years)</label><input id="m-ex" type="number" placeholder="5" min="0"></div>
+            <div class="fg"><label>Hire Date</label><input id="m-hd" type="date"></div>
+            <div class="fg"><label>Salary (₹)</label><input id="m-sl" type="number" placeholder="28000"></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addMechanic()">+ Add Mechanic</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Mechanic Roster</span><button class="btn bg bsm" onclick="loadMechanics()">↻ Refresh</button></div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Specialization</th><th>Exp</th><th>Salary</th><th>Total Jobs</th><th>Active</th><th>Actions</th></tr></thead><tbody id="tb-m"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== APPOINTMENTS ===== -->
+    <div class="sec" id="s-appointments">
+      <div class="card">
+        <div class="ch"><span class="ct">Book Appointment</span></div>
+        <div class="cb">
+          <div class="fr c2">
+            <div class="fg"><label>Customer *</label><select id="ap-ci" onchange="loadAptVehicles()"><option value="">— Select —</option></select></div>
+            <div class="fg"><label>Vehicle *</label><select id="ap-vi"><option value="">— Select customer first —</option></select></div>
+          </div>
+          <div class="fr c3">
+            <div class="fg"><label>Date *</label><input id="ap-dt" type="date"></div>
+            <div class="fg"><label>Time Slot</label><input id="ap-tm" type="time"></div>
+            <div class="fg"><label>Notes</label><input id="ap-nt" placeholder="Oil change, tyre check…"></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addAppointment()">📅 Book</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Appointments</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn bg bsm" onclick="loadAppointments()">All</button>
+            <button class="btn bg bsm" onclick="loadAppointments('Booked')">Booked</button>
+            <button class="btn bg bsm" onclick="loadAppointments('Confirmed')">Confirmed</button>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Time</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="tb-a"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== JOB CARDS ===== -->
+    <div class="sec" id="s-jobcards">
+      <div class="card">
+        <div class="ch"><span class="ct">Open New Job Card</span></div>
+        <div class="cb">
+          <div class="fr c2">
+            <div class="fg"><label>Vehicle *</label><select id="jc-vi"><option value="">— Select —</option></select></div>
+            <div class="fg"><label>Mechanic</label><select id="jc-mi"><option value="">— Assign Mechanic —</option></select></div>
+          </div>
+          <div class="fr c2">
+            <div class="fg sp2"><label>Complaint *</label><textarea id="jc-cp" placeholder="Customer reports engine knocking…"></textarea></div>
+          </div>
+          <div class="fr c2">
+            <div class="fg sp2"><label>Initial Diagnosis</label><textarea id="jc-dn" placeholder="Inspected and found…"></textarea></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addJobCard()">📋 Open Job Card</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Job Cards</span>
+          <div style="display:flex;gap:5px">
+            <button class="btn bg bsm" onclick="loadJobCards()">All</button>
+            <button class="btn bg bsm" onclick="loadJobCards('Pending')">Pending</button>
+            <button class="btn bg bsm" onclick="loadJobCards('In-Progress')">In-Progress</button>
+            <button class="btn bg bsm" onclick="loadJobCards('Completed')">Completed</button>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Vehicle</th><th>Customer</th><th>Mechanic</th><th>Opened</th><th>Status</th><th>Complaint</th><th>Actions</th></tr></thead><tbody id="tb-j"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== SERVICES ===== -->
+    <div class="sec" id="s-services">
+      <div class="card">
+        <div class="ch"><span class="ct">Add Service</span></div>
+        <div class="cb">
+          <div class="fr c3">
+            <div class="fg"><label>Service Name *</label><input id="sv-nm" placeholder="Engine Oil Change"></div>
+            <div class="fg"><label>Base Charge (₹) *</label><input id="sv-ch" type="number" placeholder="799"></div>
+            <div class="fg"><label>Duration (mins)</label><input id="sv-du" type="number" placeholder="45"></div>
+          </div>
+          <div class="fr c2">
+            <div class="fg sp2"><label>Description</label><input id="sv-ds" placeholder="Drain old oil, replace filter…"></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addService()">+ Add Service</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Service Catalog</span><button class="btn bg bsm" onclick="loadServices()">↻ Refresh</button></div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Service Name</th><th>Description</th><th>Base Charge</th><th>Duration</th><th>Times Used</th><th>Revenue</th><th>Actions</th></tr></thead><tbody id="tb-s"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== SPARE PARTS ===== -->
+    <div class="sec" id="s-spareparts">
+      <div class="card">
+        <div class="ch"><span class="ct">Add Spare Part</span></div>
+        <div class="cb">
+          <div class="fr c3">
+            <div class="fg"><label>Part Name *</label><input id="p-nm" placeholder="Air Filter"></div>
+            <div class="fg"><label>Part Number</label><input id="p-pn" placeholder="AF-2022-MZK"></div>
+            <div class="fg"><label>Category</label><input id="p-ct" placeholder="Filters"></div>
+          </div>
+          <div class="fr c3">
+            <div class="fg"><label>Unit Price (₹) *</label><input id="p-up" type="number" placeholder="380"></div>
+            <div class="fg"><label>Stock Qty</label><input id="p-sq" type="number" placeholder="50"></div>
+            <div class="fg"><label>Reorder Level</label><input id="p-rl" type="number" placeholder="10"></div>
+          </div>
+          <div class="br"><button class="btn bp" onclick="addPart()">+ Add Part</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Parts Inventory</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn bg bsm" onclick="loadParts()">All</button>
+            <button class="btn bg bsm" onclick="loadParts(true)">⚠️ Low Stock</button>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>ID</th><th>Part Name</th><th>Part No.</th><th>Category</th><th>Unit Price</th><th>In Stock</th><th>Reorder At</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb-p"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== INVOICES ===== -->
+    <div class="sec" id="s-invoices">
+      <div class="card">
+        <div class="ch"><span class="ct">Generate Invoice</span></div>
+        <div class="cb">
+          <div class="fr c2">
+            <div class="fg"><label>Completed Job Card *</label><select id="inv-jc" onchange="prefillInv()"><option value="">— Select Completed Job —</option></select></div>
+            <div class="fg"><label>Payment Mode</label><select id="inv-pm"><option>Cash</option><option>Card</option><option>UPI</option><option>Net Banking</option><option>Cheque</option></select></div>
+          </div>
+          <div class="fr c2">
+            <div class="fg"><label>Tax Rate (%)</label><input id="inv-tr" type="number" value="18" oninput="prefillInv()"></div>
+            <div class="fg"><label>Discount (₹)</label><input id="inv-dc" type="number" value="0" oninput="prefillInv()"></div>
+          </div>
+          <div id="inv-calc" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin:8px 0;font-size:12px;display:none">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+              <span style="color:var(--muted)">Services Total:</span><span class="mono" id="ic-s">₹0</span>
+              <span style="color:var(--muted)">Parts Total:</span><span class="mono" id="ic-p">₹0</span>
+              <span style="color:var(--muted)">Subtotal:</span><span class="mono" id="ic-sub">₹0</span>
+              <span style="color:var(--muted)">GST:</span><span class="mono" id="ic-tax">₹0</span>
+              <span style="color:var(--muted)">Discount:</span><span class="mono" style="color:var(--accent3)" id="ic-disc">-₹0</span>
+            </div>
+            <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-family:'Fraunces',serif;font-size:15px;font-weight:600">
+              <span>Total Payable</span><span id="ic-fin" style="color:var(--accent)">₹0</span>
+            </div>
+          </div>
+          <div class="br"><button class="btn bs" onclick="genInvoice()">🧾 Generate Invoice</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Invoice Records</span><button class="btn bg bsm" onclick="loadInvoices()">↻ Refresh</button></div>
+        <div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>Inv ID</th><th>Job</th><th>Customer</th><th>Vehicle</th><th>Subtotal</th><th>Tax</th><th>Final</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb-i"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ===== API LOG ===== -->
+    <div class="sec" id="s-sqllog">
+      <div class="card">
+        <div class="ch"><span class="ct">API Request / Response Log</span><button class="btn bg bsm" onclick="apiLog=[];renderLog()">Clear</button></div>
+        <div class="cb"><div class="sql-box" id="log-box">-- No requests yet. Perform any operation above.</div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCHEMA ===== -->
+    <div class="sec" id="s-schema">
+      <div class="card">
+        <div class="ch"><span class="ct">Database Schema — 11 Normalized Tables</span></div>
+        <div class="cb"><div class="schema-grid" id="schema-grid"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JOB MODAL -->
+<div class="ov" id="ov-job">
+  <div class="modal">
+    <div class="mh"><h3 id="m-job-ttl">Job Card</h3><button class="mc" onclick="closeOv('ov-job')">×</button></div>
+    <div class="mb" id="m-job-body"><div class="loading"><div class="spinner"></div></div></div>
+    <div class="mf"><button class="btn bg" onclick="closeOv('ov-job')">Close</button></div>
+  </div>
+</div>
+
+<!-- INVOICE MODAL -->
+<div class="ov" id="ov-inv">
+  <div class="modal">
+    <div class="mh"><h3>Invoice Preview</h3><button class="mc" onclick="closeOv('ov-inv')">×</button></div>
+    <div class="mb" id="m-inv-body"></div>
+    <div class="mf"><button class="btn bg" onclick="closeOv('ov-inv')">Close</button></div>
+  </div>
+</div>
+
+<!-- EDIT CUSTOMER MODAL -->
+<div class="ov" id="ov-ec">
+  <div class="modal" style="width:460px">
+    <div class="mh"><h3>Edit Customer</h3><button class="mc" onclick="closeOv('ov-ec')">×</button></div>
+    <div class="mb">
+      <input type="hidden" id="ec-id">
+      <div class="fr c2"><div class="fg"><label>First Name</label><input id="ec-fn"></div><div class="fg"><label>Last Name</label><input id="ec-ln"></div></div>
+      <div class="fr c2"><div class="fg"><label>Phone</label><input id="ec-ph"></div><div class="fg"><label>Email</label><input id="ec-em" type="email"></div></div>
+      <div class="fr c2"><div class="fg"><label>City</label><input id="ec-ct"></div><div class="fg"><label>Address</label><input id="ec-ad"></div></div>
+    </div>
+    <div class="mf"><button class="btn bp" onclick="saveCustomer()">Save</button><button class="btn bg" onclick="closeOv('ov-ec')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────────
+let API = localStorage.getItem('vsms-api') || 
+          (location.hostname === 'localhost' 
+            ? 'http://localhost:3000/api' 
+            : '/api');
+document.getElementById('api-base').value = API;
+let apiLog = [];
+let _jcCache = []; // cache for invoice prefill
+
+// ── CORE API LAYER ───────────────────────────────────────
+async function api(method, path, body) {
+  const url = API + path;
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const t0 = Date.now();
+  try {
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    const ms = Date.now() - t0;
+    logEntry(method, path, res.status, data, ms);
+    if (!res.ok) {
+      toast(data.error || 'API error', true);
+      return null;
+    }
+    return data;
+  } catch (e) {
+    logEntry(method, path, 'ERR', { error: e.message }, Date.now() - t0);
+    toast('Cannot reach API — is server running on ' + API + '?', true);
+    return null;
+  }
+}
+
+function logEntry(method, path, status, data, ms) {
+  apiLog.unshift({ method, path, status, data, ms, ts: new Date().toLocaleTimeString() });
+  if (apiLog.length > 60) apiLog.pop();
+  if (document.getElementById('s-sqllog').classList.contains('active')) renderLog();
+}
+
+function renderLog() {
+  const box = document.getElementById('log-box');
+  if (!apiLog.length) { box.innerHTML = '-- No requests yet.'; return; }
+  box.innerHTML = apiLog.map(l => {
+    const ok = l.status >= 200 && l.status < 300;
+    const col = ok ? 'ok' : 'er';
+    const preview = JSON.stringify(l.data).slice(0, 120);
+    return `<div style="margin-bottom:6px">
+      <span class="cmt">[${l.ts}] ${l.ms}ms</span>
+      <span class="kw"> ${l.method} </span><span class="str">${API}${l.path}</span>
+      <br><span class="${col}">HTTP ${l.status} → ${preview}${preview.length >= 120 ? '…' : ''}</span>
+    </div>`;
+  }).join('<hr style="border:none;border-top:1px solid #2a2a28;margin:5px 0">');
+}
+
+// ── HELPERS ──────────────────────────────────────────────
+function toast(msg, err = false) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = `<span>${err ? '✕' : '✓'}</span> ${msg}`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function closeOv(id) { document.getElementById(id).classList.remove('open'); }
+function openOv(id)  { document.getElementById(id).classList.add('open'); }
+function clearF(ids) { ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); }
+function setAPI(v) { API = v.trim().replace(/\/$/, ''); localStorage.setItem('vsms-api', API); document.getElementById('api-url-lbl').textContent = API.replace('http://','').replace('/api',''); checkHealth(); }
+
+const stBadge = s => {
+  const m = { Pending:'byw', 'In-Progress':'bbl', Completed:'bgr', Delivered:'bpu', Booked:'bbl', Confirmed:'bgr', Cancelled:'brd', Paid:'bgr', Partial:'byw', Petrol:'bbl', Diesel:'bgy', CNG:'bgr', Electric:'bgr', Hybrid:'bpu' };
+  return `<span class="b ${m[s]||'bgy'}">${s}</span>`;
+};
+
+function fmtMoney(n) { return '₹' + (parseFloat(n)||0).toLocaleString('en-IN', { minimumFractionDigits: 2 }); }
+
+async function checkHealth() {
+  const dot = document.getElementById('api-dot');
+  const lbl = document.getElementById('api-lbl');
+  dot.className = 'dot checking';
+  lbl.textContent = 'Connecting…';
+  try {
+    const res = await fetch(API.replace('/api', '/'));
+    if (res.ok) {
+      dot.className = 'dot ok';
+      lbl.textContent = 'API Connected';
+      toast('Connected to VSMS backend ✓');
+    } else { throw new Error(); }
+  } catch {
+    dot.className = 'dot err';
+    lbl.textContent = 'Not Connected';
+  }
+}
+
+// ── NAV ──────────────────────────────────────────────────
+const PAGE_TITLES = { dashboard:'Dashboard', customers:'Customers', vehicles:'Vehicles', mechanics:'Mechanics', appointments:'Appointments', jobcards:'Job Cards', services:'Service Catalog', spareparts:'Spare Parts', invoices:'Invoices', sqllog:'API Log', schema:'DB Schema' };
+
+function go(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('pt').textContent = PAGE_TITLES[id] || id;
+  if (id === 'dashboard')    loadDashboard();
+  if (id === 'customers')    loadCustomers();
+  if (id === 'vehicles')   { loadVehicles(); loadCustSel('v-cid'); }
+  if (id === 'mechanics')    loadMechanics();
+  if (id === 'appointments'){ loadAppointments(); loadCustSel('ap-ci'); }
+  if (id === 'jobcards')   { loadJobCards(); loadVehSel(); loadMechSel(); }
+  if (id === 'services')     loadServices();
+  if (id === 'spareparts')   loadParts();
+  if (id === 'invoices')   { loadInvoices(); loadInvoiceJCs(); }
+  if (id === 'sqllog')       renderLog();
+  if (id === 'schema')       renderSchema();
+}
+
+// ── POPULATE SELECTS ─────────────────────────────────────
+async function loadCustSel(selId) {
+  const r = await api('GET', '/customers');
+  if (!r) return;
+  const sel = document.getElementById(selId);
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select Customer —</option>' + r.data.map(c => `<option value="${c.CustomerID}">${c.FirstName} ${c.LastName} (${c.Phone})</option>`).join('');
+  if (cur) sel.value = cur;
+}
+async function loadVehSel() {
+  const r = await api('GET', '/vehicles');
+  if (!r) return;
+  document.getElementById('jc-vi').innerHTML = '<option value="">— Select Vehicle —</option>' + r.data.map(v => `<option value="${v.VehicleID}">${v.RegNumber} — ${v.Make} ${v.Model}</option>`).join('');
+}
+async function loadMechSel() {
+  const r = await api('GET', '/mechanics');
+  if (!r) return;
+  document.getElementById('jc-mi').innerHTML = '<option value="">— Unassigned —</option>' + r.data.map(m => `<option value="${m.MechanicID}">${m.Name} (${m.Specialization||'General'})</option>`).join('');
+}
+async function loadAptVehicles() {
+  const cid = document.getElementById('ap-ci').value;
+  if (!cid) return;
+  const r = await api('GET', '/vehicles?customerId=' + cid);
+  if (!r) return;
+  document.getElementById('ap-vi').innerHTML = r.data.map(v => `<option value="${v.VehicleID}">${v.RegNumber} — ${v.Make} ${v.Model}</option>`).join('') || '<option value="">No vehicles for this customer</option>';
+}
+async function loadInvoiceJCs() {
+  const jcR = await api('GET', '/jobcards?status=Completed');
+  const invR = await api('GET', '/invoices');
+  if (!jcR || !invR) return;
+  const invoicedJCIds = new Set(invR.data.map(i => i.JobCardID));
+  const available = jcR.data.filter(j => !invoicedJCIds.has(j.JobCardID));
+  _jcCache = jcR.data;
+  document.getElementById('inv-jc').innerHTML = '<option value="">— Select Completed Job —</option>' + available.map(j => `<option value="${j.JobCardID}">JC${j.JobCardID} — ${j.RegNumber} ${j.VehicleModel} (${j.CustomerName})</option>`).join('');
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+async function loadDashboard() {
+  const [dash, svcPop, rev, lowstock] = await Promise.all([
+    api('GET', '/reports/dashboard'),
+    api('GET', '/reports/service-popularity'),
+    api('GET', '/reports/revenue'),
+    api('GET', '/reports/lowstock'),
+  ]);
+
+  if (dash) {
+    const d = dash.data;
+    document.getElementById('st-c').textContent = d.customers;
+    document.getElementById('st-v').textContent = d.vehicles;
+    document.getElementById('st-j').textContent = (d.pendingJobs||0) + (d.activeJobs||0);
+    document.getElementById('st-r').textContent = fmtMoney(d.totalRevenue);
+    document.getElementById('nb-c').textContent = d.customers;
+    document.getElementById('nb-v').textContent = d.vehicles;
+    document.getElementById('nb-m').textContent = d.mechanics;
+    document.getElementById('nb-j').textContent = (d.pendingJobs||0) + (d.activeJobs||0);
+  }
+
+  // Recent jobs
+  const jcR = await api('GET', '/jobcards');
+  const dj = document.getElementById('dash-jobs');
+  if (jcR && jcR.data.length) {
+    dj.innerHTML = jcR.data.slice(0, 6).map(j => `
+      <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span class="mono" style="font-size:10px;color:var(--accent);min-width:32px">JC${j.JobCardID}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${j.RegNumber} ${j.VehicleModel}</div><div style="font-size:10px;color:var(--muted)">${j.CustomerName}</div></div>
+        ${stBadge(j.Status)}
+      </div>`).join('');
+  } else dj.innerHTML = '<div class="empty"><div class="empty-ic">📋</div><p>No job cards yet</p></div>';
+
+  // Top services chart
+  const ds = document.getElementById('dash-svcs');
+  if (svcPop && svcPop.data.length) {
+    const top = svcPop.data.slice(0, 5);
+    const max = top[0].timesUsed || 1;
+    const clrs = ['var(--accent)','var(--accent3)','var(--warn)','var(--accent2)','var(--muted)'];
+    ds.innerHTML = `<div class="bars">${top.map((s, i) => `
+      <div class="bar-row">
+        <div class="bar-lbl">${s.ServiceName}</div>
+        <div class="bar-bg"><div class="bar-f" style="width:${s.timesUsed/max*100}%;background:${clrs[i]}"></div></div>
+        <div class="bar-v">${s.timesUsed}x</div>
+      </div>`).join('')}</div>`;
+  } else ds.innerHTML = '<div class="empty"><div class="empty-ic">⚙️</div><p>No service data</p></div>';
+
+  // Low stock
+  const dsk = document.getElementById('dash-stock');
+  if (lowstock && lowstock.data.length) {
+    dsk.innerHTML = lowstock.data.map(p => `
+      <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px">
+        <span>${p.PartName}</span>
+        <span class="mono" style="color:var(--accent2);font-weight:600">${p.QuantityInStock} / ${p.ReorderLevel}</span>
+      </div>`).join('');
+  } else dsk.innerHTML = '<div style="color:var(--accent3);font-size:12px;text-align:center;padding:18px">✅ All parts adequately stocked</div>';
+
+  // Revenue by month
+  const dr = document.getElementById('dash-rev');
+  if (rev && rev.data.monthly.length) {
+    const months = rev.data.monthly.slice(0, 4);
+    const max2 = Math.max(...months.map(m => parseFloat(m.Revenue)||0)) || 1;
+    dr.innerHTML = `<div class="bars">${months.map(m => `
+      <div class="bar-row">
+        <div class="bar-lbl">${m.Month}</div>
+        <div class="bar-bg"><div class="bar-f" style="width:${(parseFloat(m.Revenue)||0)/max2*100}%;background:var(--accent)"></div></div>
+        <div class="bar-v" style="width:80px">${fmtMoney(m.Revenue)}</div>
+      </div>`).join('')}</div>`;
+  } else dr.innerHTML = '<div class="empty"><div class="empty-ic">📈</div><p>No revenue data</p></div>';
+}
+
+// ── CUSTOMERS ────────────────────────────────────────────
+let _custSearch = '';
+async function loadCustomers() {
+  const r = await api('GET', '/customers' + (_custSearch ? `?search=${_custSearch}` : ''));
+  if (!r) return;
+  document.getElementById('nb-c').textContent = r.count;
+  const tb = document.getElementById('tb-c');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ic">👤</div><p>No customers found</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(c => `<tr>
+    <td class="mono">C${c.CustomerID}</td>
+    <td style="font-weight:500">${c.FirstName} ${c.LastName}</td>
+    <td class="mono">${c.Phone}</td>
+    <td style="font-size:11px;color:var(--muted)">${c.Email||'—'}</td>
+    <td>${c.City||'—'}</td>
+    <td><span class="b bbl">${c.vehicleCount||0}</span></td>
+    <td class="mono" style="font-size:10px;color:var(--muted)">${c.JoinDate?.split('T')[0]||'—'}</td>
+    <td style="display:flex;gap:4px">
+      <button class="btn bg bsm" onclick="editCustomer(${c.CustomerID})">✏️</button>
+      <button class="btn bd bsm" onclick="delCustomer(${c.CustomerID})">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+async function searchCustomers(v) { _custSearch = v; loadCustomers(); }
+
+async function addCustomer() {
+  const body = { firstName: v('c-fn'), lastName: v('c-ln'), phone: v('c-ph'), email: v('c-em'), city: v('c-ct'), address: v('c-ad') };
+  if (!body.firstName || !body.lastName || !body.phone) { toast('Name and phone required', true); return; }
+  const r = await api('POST', '/customers', body);
+  if (r) { clearF(['c-fn','c-ln','c-ph','c-em','c-ct','c-ad']); loadCustomers(); toast(`Customer ${body.firstName} ${body.lastName} added (ID: ${r.data.CustomerID})`); }
+}
+async function editCustomer(id) {
+  const r = await api('GET', '/customers/' + id);
+  if (!r) return;
+  const c = r.data;
+  document.getElementById('ec-id').value = c.CustomerID;
+  document.getElementById('ec-fn').value = c.FirstName;
+  document.getElementById('ec-ln').value = c.LastName;
+  document.getElementById('ec-ph').value = c.Phone;
+  document.getElementById('ec-em').value = c.Email||'';
+  document.getElementById('ec-ct').value = c.City||'';
+  document.getElementById('ec-ad').value = c.Address||'';
+  openOv('ov-ec');
+}
+async function saveCustomer() {
+  const id = document.getElementById('ec-id').value;
+  const body = { firstName: v('ec-fn'), lastName: v('ec-ln'), phone: v('ec-ph'), email: v('ec-em'), city: v('ec-ct'), address: v('ec-ad') };
+  const r = await api('PUT', '/customers/' + id, body);
+  if (r) { closeOv('ov-ec'); loadCustomers(); toast('Customer updated'); }
+}
+async function delCustomer(id) {
+  if (!confirm('Delete this customer?')) return;
+  const r = await api('DELETE', '/customers/' + id);
+  if (r) { loadCustomers(); toast('Customer deleted'); }
+}
+
+// ── VEHICLES ─────────────────────────────────────────────
+let _vehSearch = '';
+async function loadVehicles() {
+  const r = await api('GET', '/vehicles' + (_vehSearch ? `?search=${_vehSearch}` : ''));
+  if (!r) return;
+  document.getElementById('nb-v').textContent = r.count;
+  const tb = document.getElementById('tb-v');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ic">🚘</div><p>No vehicles</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(v => `<tr>
+    <td class="mono">V${v.VehicleID}</td>
+    <td class="mono" style="font-weight:600">${v.RegNumber}</td>
+    <td>${v.Make} ${v.Model}</td>
+    <td class="mono">${v.Year}</td>
+    <td>${stBadge(v.FuelType)}</td>
+    <td class="mono">${(v.Mileage||0).toLocaleString()} km</td>
+    <td>${v.ownerName||'—'}</td>
+    <td style="display:flex;gap:4px">
+      <button class="btn bd bsm" onclick="delVehicle(${v.VehicleID})">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+function searchVehicles(val) { _vehSearch = val; loadVehicles(); }
+async function addVehicle() {
+  const cid = document.getElementById('v-cid').value;
+  if (!cid) { toast('Select a customer', true); return; }
+  const body = { regNumber: v('v-rg'), make: v('v-mk'), model: v('v-mo'), year: parseInt(v('v-yr')), fuelType: v('v-ft'), color: v('v-cl'), engineCC: parseInt(v('v-ec'))||null, mileage: parseInt(v('v-ml'))||0, customerId: parseInt(cid) };
+  if (!body.regNumber || !body.make || !body.model || !body.year) { toast('Reg number, make, model, year required', true); return; }
+  const r = await api('POST', '/vehicles', body);
+  if (r) { clearF(['v-rg','v-mk','v-mo','v-yr','v-cl','v-ec','v-ml']); loadVehicles(); toast(`Vehicle ${body.regNumber} registered`); }
+}
+async function delVehicle(id) {
+  if (!confirm('Delete this vehicle?')) return;
+  const r = await api('DELETE', '/vehicles/' + id);
+  if (r) { loadVehicles(); toast('Vehicle removed'); }
+}
+
+// ── MECHANICS ────────────────────────────────────────────
+async function loadMechanics() {
+  const r = await api('GET', '/mechanics');
+  if (!r) return;
+  document.getElementById('nb-m').textContent = r.count;
+  const tb = document.getElementById('tb-m');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-ic">🔧</div><p>No mechanics</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(m => `<tr>
+    <td class="mono">M${m.MechanicID}</td>
+    <td style="font-weight:500">${m.Name}</td>
+    <td class="mono">${m.Phone}</td>
+    <td>${m.Specialization||'General'}</td>
+    <td>${m.ExperienceYrs||0} yrs</td>
+    <td class="mono">${fmtMoney(m.Salary)}</td>
+    <td><span class="b bgy">${m.totalJobs||0}</span></td>
+    <td><span class="b ${(m.activeJobs||0)>0?'byw':'bgy'}">${m.activeJobs||0}</span></td>
+    <td><button class="btn bd bsm" onclick="delMechanic(${m.MechanicID})">🗑</button></td>
+  </tr>`).join('');
+}
+async function addMechanic() {
+  const body = { name: v('m-nm'), phone: v('m-ph'), specialization: v('m-sp'), experienceYrs: parseInt(v('m-ex'))||0, hireDate: v('m-hd')||null, salary: parseFloat(v('m-sl'))||0 };
+  if (!body.name || !body.phone) { toast('Name and phone required', true); return; }
+  const r = await api('POST', '/mechanics', body);
+  if (r) { clearF(['m-nm','m-ph','m-sp','m-ex','m-hd','m-sl']); loadMechanics(); toast(`Mechanic ${body.name} added`); }
+}
+async function delMechanic(id) {
+  if (!confirm('Remove this mechanic?')) return;
+  const r = await api('DELETE', '/mechanics/' + id);
+  if (r) { loadMechanics(); toast('Mechanic removed'); }
+}
+
+// ── APPOINTMENTS ─────────────────────────────────────────
+async function loadAppointments(status) {
+  const r = await api('GET', '/appointments' + (status ? `?status=${status}` : ''));
+  if (!r) return;
+  const tb = document.getElementById('tb-a');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ic">📅</div><p>No appointments</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(a => `<tr>
+    <td class="mono">A${a.AppointmentID}</td>
+    <td>${a.CustomerName}</td>
+    <td class="mono" style="font-size:10px">${a.RegNumber}</td>
+    <td class="mono">${a.PreferredDate?.split('T')[0]}</td>
+    <td class="mono">${a.TimeSlot||'—'}</td>
+    <td>${stBadge(a.Status)}</td>
+    <td style="font-size:10px;color:var(--muted)">${a.Notes||'—'}</td>
+    <td style="display:flex;gap:3px">
+      <button class="btn bs bsm" onclick="updApt(${a.AppointmentID},'Confirmed')">✓</button>
+      <button class="btn bd bsm" onclick="updApt(${a.AppointmentID},'Cancelled')">✕</button>
+    </td>
+  </tr>`).join('');
+}
+async function addAppointment() {
+  const body = { customerId: parseInt(document.getElementById('ap-ci').value), vehicleId: parseInt(document.getElementById('ap-vi').value), preferredDate: v('ap-dt'), timeSlot: v('ap-tm')||null, notes: v('ap-nt')||null };
+  if (!body.customerId || !body.vehicleId || !body.preferredDate) { toast('Customer, vehicle and date required', true); return; }
+  const r = await api('POST', '/appointments', body);
+  if (r) { clearF(['ap-dt','ap-tm','ap-nt']); loadAppointments(); toast('Appointment booked'); }
+}
+async function updApt(id, status) {
+  const r = await api('PATCH', '/appointments/' + id + '/status', { status });
+  if (r) { loadAppointments(); toast(`Appointment → ${status}`); }
+}
+
+// ── JOB CARDS ────────────────────────────────────────────
+async function loadJobCards(status) {
+  const r = await api('GET', '/jobcards' + (status ? `?status=${status}` : ''));
+  if (!r) return;
+  document.getElementById('nb-j').textContent = r.data.filter(j => j.Status !== 'Delivered').length;
+  const tb = document.getElementById('tb-j');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ic">📋</div><p>No job cards</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(j => `<tr>
+    <td class="mono">JC${j.JobCardID}</td>
+    <td class="mono" style="font-size:10px">${j.RegNumber}</td>
+    <td style="font-size:11px">${j.CustomerName}</td>
+    <td style="font-size:11px">${j.MechanicName||'Unassigned'}</td>
+    <td class="mono" style="font-size:10px">${j.OpenDate?.split('T')[0]}</td>
+    <td>${stBadge(j.Status)}</td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)" title="${j.Complaint}">${j.Complaint}</td>
+    <td style="display:flex;gap:3px;flex-wrap:wrap">
+      <button class="btn bg bsm" onclick="openJobModal(${j.JobCardID})">📌</button>
+      ${j.Status==='Pending'?`<button class="btn bw bsm" onclick="updJob(${j.JobCardID},'In-Progress')">▶</button>`:''}
+      ${j.Status==='In-Progress'?`<button class="btn bs bsm" onclick="updJob(${j.JobCardID},'Completed')">✓</button>`:''}
+      ${j.Status==='Completed'?`<button class="btn bg bsm" onclick="updJob(${j.JobCardID},'Delivered')">🚗</button>`:''}
+    </td>
+  </tr>`).join('');
+}
+async function addJobCard() {
+  const vid = parseInt(document.getElementById('jc-vi').value);
+  const mid = document.getElementById('jc-mi').value;
+  const cp = v('jc-cp');
+  if (!vid || !cp) { toast('Vehicle and complaint required', true); return; }
+  const body = { vehicleId: vid, mechanicId: mid ? parseInt(mid) : null, complaint: cp, diagNotes: v('jc-dn')||null };
+  const r = await api('POST', '/jobcards', body);
+  if (r) { clearF(['jc-cp','jc-dn']); loadJobCards(); toast(`Job Card JC${r.data.JobCardID} opened`); }
+}
+async function updJob(id, status) {
+  const r = await api('PATCH', `/jobcards/${id}/status`, { status });
+  if (r) { loadJobCards(); toast(`JC${id} → ${status}`); }
+}
+
+async function openJobModal(jid) {
+  document.getElementById('m-job-ttl').textContent = `Job Card JC${jid}`;
+  document.getElementById('m-job-body').innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading…</div>';
+  openOv('ov-job');
+  const r = await api('GET', '/jobcards/' + jid);
+  if (!r) return;
+  const j = r.data;
+  const svcOpts = (await api('GET', '/services'))?.data || [];
+  const partOpts = (await api('GET', '/spareparts'))?.data.filter(p => p.QuantityInStock > 0) || [];
+
+  const svcRows = (j.services||[]).map(s => `<tr><td style="font-size:11px">${s.ServiceName}</td><td class="mono" style="font-size:11px">${fmtMoney(s.ActualCharge)}</td><td><button class="btn bd bsm" onclick="remSvc(${s.JSID},${jid})">✕</button></td></tr>`).join('') || `<tr><td colspan="3" style="color:var(--muted);font-size:11px;padding:8px">None yet</td></tr>`;
+  const ptRows = (j.parts||[]).map(p => `<tr><td style="font-size:11px">${p.PartName}</td><td class="mono" style="font-size:11px">${p.QuantityUsed}</td><td class="mono" style="font-size:11px">${fmtMoney(p.QuantityUsed * p.UnitPrice)}</td></tr>`).join('') || `<tr><td colspan="3" style="color:var(--muted);font-size:11px;padding:8px">None yet</td></tr>`;
+
+  document.getElementById('m-job-ttl').textContent = `JC${jid} — ${j.RegNumber} ${j.VehicleModel}`;
+  document.getElementById('m-job-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;font-size:11px;background:var(--surface2);padding:10px;border-radius:var(--r)">
+      <div><span style="color:var(--muted)">Customer:</span> ${j.CustomerName}</div>
+      <div><span style="color:var(--muted)">Mechanic:</span> ${j.MechanicName||'Unassigned'}</div>
+      <div><span style="color:var(--muted)">Opened:</span> <span class="mono">${j.OpenDate?.split('T')[0]}</span></div>
+      <div><span style="color:var(--muted)">Status:</span> ${stBadge(j.Status)}</div>
+      <div style="grid-column:span 2"><span style="color:var(--muted)">Complaint:</span> ${j.Complaint}</div>
+      <div style="grid-column:span 2"><span style="color:var(--muted)">Diagnosis:</span> ${j.DiagNotes||'<em>Not recorded</em>'}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div>
+        <div style="font-family:'Fraunces',serif;font-weight:600;margin-bottom:7px;font-size:13px">Services</div>
+        <div class="tw"><table><thead><tr><th>Service</th><th>Charge</th><th></th></tr></thead><tbody>${svcRows}
+          <tr style="background:var(--surface2)"><td style="font-size:11px;font-weight:600">Total</td><td class="mono" style="font-size:11px;font-weight:600">${fmtMoney(j.svcTotal)}</td><td></td></tr>
+        </tbody></table></div>
+        <div style="display:flex;gap:5px;margin-top:7px">
+          <select id="ms-sel" style="flex:1;border:1px solid var(--border);border-radius:4px;padding:4px 7px;font-size:11px">${svcOpts.map(s=>`<option value="${s.ServiceID}">${s.ServiceName} — ${fmtMoney(s.BaseCharge)}</option>`).join('')}</select>
+          <button class="btn bs bsm" onclick="addSvc(${jid})">Add</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Fraunces',serif;font-weight:600;margin-bottom:7px;font-size:13px">Parts Used</div>
+        <div class="tw"><table><thead><tr><th>Part</th><th>Qty</th><th>Cost</th></tr></thead><tbody>${ptRows}
+          <tr style="background:var(--surface2)"><td style="font-size:11px;font-weight:600">Total</td><td></td><td class="mono" style="font-size:11px;font-weight:600">${fmtMoney(j.partsTotal)}</td></tr>
+        </tbody></table></div>
+        <div style="display:flex;gap:5px;margin-top:7px">
+          <select id="mp-sel" style="flex:1;border:1px solid var(--border);border-radius:4px;padding:4px 7px;font-size:11px">${partOpts.map(p=>`<option value="${p.PartID}">${p.PartName} (Stock:${p.QuantityInStock})</option>`).join('')||'<option>No stock available</option>'}</select>
+          <input id="mp-qty" type="number" value="1" min="1" style="width:48px;border:1px solid var(--border);border-radius:4px;padding:4px 5px;font-size:11px">
+          <button class="btn bs bsm" onclick="addPt(${jid})">Add</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding:9px;background:var(--surface2);border-radius:var(--r);display:flex;justify-content:space-between;font-size:12px">
+      <span>Grand Total (Services + Parts)</span>
+      <span class="mono" style="font-weight:600;color:var(--accent)">${fmtMoney(j.grandTotal)}</span>
+    </div>`;
+}
+async function addSvc(jid) {
+  const sid = parseInt(document.getElementById('ms-sel').value);
+  const r = await api('POST', `/jobcards/${jid}/services`, { serviceId: sid });
+  if (r) { openJobModal(jid); toast(r.message); }
+}
+async function remSvc(jsid, jid) {
+  const r = await api('DELETE', `/jobcards/${jid}/services/${jsid}`);
+  if (r) { openJobModal(jid); toast('Service removed'); }
+}
+async function addPt(jid) {
+  const pid = parseInt(document.getElementById('mp-sel').value);
+  const qty = parseInt(document.getElementById('mp-qty').value) || 1;
+  const r = await api('POST', `/jobcards/${jid}/parts`, { partId: pid, quantityUsed: qty });
+  if (r) { openJobModal(jid); toast(r.message); }
+}
+
+// ── SERVICES ─────────────────────────────────────────────
+async function loadServices() {
+  const r = await api('GET', '/services');
+  if (!r) return;
+  const tb = document.getElementById('tb-s');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-ic">⚙️</div><p>No services</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(s => `<tr>
+    <td class="mono">S${s.ServiceID}</td>
+    <td style="font-weight:500">${s.ServiceName}</td>
+    <td style="font-size:10px;color:var(--muted)">${s.Description||'—'}</td>
+    <td class="mono" style="color:var(--accent3)">${fmtMoney(s.BaseCharge)}</td>
+    <td class="mono">${s.Duration||'—'} min</td>
+    <td><span class="b bbl">${s.timesUsed||0}</span></td>
+    <td class="mono">${fmtMoney(s.totalRevenue||0)}</td>
+    <td><button class="btn bd bsm" onclick="delService(${s.ServiceID})">🗑</button></td>
+  </tr>`).join('');
+}
+async function addService() {
+  const body = { serviceName: v('sv-nm'), baseCharge: parseFloat(v('sv-ch')), duration: parseInt(v('sv-du'))||60, description: v('sv-ds')||null };
+  if (!body.serviceName || !body.baseCharge) { toast('Name and charge required', true); return; }
+  const r = await api('POST', '/services', body);
+  if (r) { clearF(['sv-nm','sv-ch','sv-du','sv-ds']); loadServices(); toast(`Service added`); }
+}
+async function delService(id) {
+  if (!confirm('Delete this service?')) return;
+  const r = await api('DELETE', '/services/' + id);
+  if (r) { loadServices(); toast('Service deleted'); }
+}
+
+// ── SPARE PARTS ──────────────────────────────────────────
+async function loadParts(lowstock) {
+  const r = await api('GET', '/spareparts' + (lowstock ? '?lowstock=true' : ''));
+  if (!r) return;
+  const tb = document.getElementById('tb-p');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-ic">🔩</div><p>No parts</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(p => {
+    const low = p.QuantityInStock <= p.ReorderLevel;
+    return `<tr>
+      <td class="mono">P${p.PartID}</td>
+      <td style="font-weight:500">${p.PartName}</td>
+      <td class="mono" style="font-size:10px">${p.PartNumber||'—'}</td>
+      <td>${p.Category||'—'}</td>
+      <td class="mono" style="color:var(--accent3)">${fmtMoney(p.UnitPrice)}</td>
+      <td class="mono" style="font-weight:600;color:${low?'var(--accent2)':'var(--text)'}">${p.QuantityInStock}</td>
+      <td class="mono">${p.ReorderLevel}</td>
+      <td>${low?`<span class="b brd">LOW</span>`:`<span class="b bgr">OK</span>`}</td>
+      <td style="display:flex;gap:3px">
+        <button class="btn bs bsm" onclick="restockPart(${p.PartID},'${p.PartName}',${p.QuantityInStock})">+</button>
+        <button class="btn bd bsm" onclick="delPart(${p.PartID})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+async function addPart() {
+  const body = { partName: v('p-nm'), partNumber: v('p-pn')||null, category: v('p-ct')||null, unitPrice: parseFloat(v('p-up')), quantityInStock: parseInt(v('p-sq'))||0, reorderLevel: parseInt(v('p-rl'))||10 };
+  if (!body.partName || !body.unitPrice) { toast('Name and price required', true); return; }
+  const r = await api('POST', '/spareparts', body);
+  if (r) { clearF(['p-nm','p-pn','p-ct','p-up','p-sq','p-rl']); loadParts(); toast('Part added to inventory'); }
+}
+async function restockPart(id, name, cur) {
+  const qty = parseInt(prompt(`Restock "${name}" (current: ${cur}). Add quantity:`));
+  if (!qty || qty < 1) return;
+  const r = await api('PATCH', '/spareparts/' + id + '/restock', { quantity: qty });
+  if (r) { loadParts(); toast(r.message); }
+}
+async function delPart(id) {
+  if (!confirm('Delete this part?')) return;
+  const r = await api('DELETE', '/spareparts/' + id);
+  if (r) { loadParts(); toast('Part removed'); }
+}
+
+// ── INVOICES ─────────────────────────────────────────────
+async function prefillInv() {
+  const jid = parseInt(document.getElementById('inv-jc').value);
+  if (!jid) { document.getElementById('inv-calc').style.display = 'none'; return; }
+  const r = await api('GET', '/jobcards/' + jid);
+  if (!r) return;
+  const tr = parseFloat(document.getElementById('inv-tr').value) || 18;
+  const dc = parseFloat(document.getElementById('inv-dc').value) || 0;
+  const sub = r.data.grandTotal || 0;
+  const tax = sub * tr / 100;
+  const fin = sub + tax - dc;
+  document.getElementById('ic-s').textContent = fmtMoney(r.data.svcTotal);
+  document.getElementById('ic-p').textContent = fmtMoney(r.data.partsTotal);
+  document.getElementById('ic-sub').textContent = fmtMoney(sub);
+  document.getElementById('ic-tax').textContent = fmtMoney(tax);
+  document.getElementById('ic-disc').textContent = `-${fmtMoney(dc)}`;
+  document.getElementById('ic-fin').textContent = fmtMoney(fin);
+  document.getElementById('inv-calc').style.display = 'block';
+}
+async function genInvoice() {
+  const jid = parseInt(document.getElementById('inv-jc').value);
+  if (!jid) { toast('Select a job card', true); return; }
+  const body = { jobCardId: jid, taxRate: parseFloat(document.getElementById('inv-tr').value)||18, discount: parseFloat(document.getElementById('inv-dc').value)||0, payMode: document.getElementById('inv-pm').value };
+  const r = await api('POST', '/invoices', body);
+  if (r) { loadInvoices(); loadInvoiceJCs(); toast(`Invoice INV${r.data.InvoiceID} — ${fmtMoney(r.data.finalAmount)}`); viewInvoice(r.data.InvoiceID); }
+}
+async function loadInvoices() {
+  const r = await api('GET', '/invoices');
+  if (!r) return;
+  const tb = document.getElementById('tb-i');
+  if (!r.data.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-ic">🧾</div><p>No invoices</p></div></td></tr>`; return; }
+  tb.innerHTML = r.data.map(i => `<tr>
+    <td class="mono">INV${i.InvoiceID}</td>
+    <td class="mono">JC${i.JobCardID}</td>
+    <td>${i.CustomerName}</td>
+    <td class="mono" style="font-size:10px">${i.RegNumber}</td>
+    <td class="mono">${fmtMoney(i.TotalAmount)}</td>
+    <td class="mono" style="color:var(--muted)">${fmtMoney(i.TaxAmount)}</td>
+    <td class="mono" style="font-weight:600;color:var(--accent)">${fmtMoney(i.FinalAmount)}</td>
+    <td>${stBadge(i.PayStatus)}</td>
+    <td><button class="btn bg bsm" onclick="viewInvoice(${i.InvoiceID})">👁</button></td>
+  </tr>`).join('');
+}
+async function viewInvoice(id) {
+  document.getElementById('m-inv-body').innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading…</div>';
+  openOv('ov-inv');
+  const r = await api('GET', '/invoices/' + id);
+  if (!r) return;
+  const i = r.data;
+  const svcRows = (i.services||[]).map(s => `<tr><td>${s.ServiceName}</td><td>1</td><td>${fmtMoney(s.ActualCharge)}</td><td>${fmtMoney(s.ActualCharge)}</td></tr>`).join('');
+  const ptRows = (i.parts||[]).map(p => `<tr><td>${p.PartName}</td><td>${p.QuantityUsed}</td><td>${fmtMoney(p.UnitPrice)}</td><td>${fmtMoney(p.QuantityUsed * p.UnitPrice)}</td></tr>`).join('');
+  document.getElementById('m-inv-body').innerHTML = `
+    <div class="inv-print">
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+        <div><h2 style="margin-bottom:3px">🚗 VSMS Auto Works</h2><p style="color:#666;font-size:10px">Vellore Industrial Area, TN 632001<br>GSTIN: 33AABCU9603R1ZV | 0416-223456</p></div>
+        <div style="text-align:right"><div style="font-size:18px;font-weight:700;color:#1a3a5c">INVOICE</div><div class="mono" style="color:#888;font-size:11px">INV-${String(i.InvoiceID).padStart(4,'0')}</div><div style="font-size:10px;color:#888">${i.IssueDate?.split('T')[0]}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f5f5f5;padding:9px;border-radius:5px;margin-bottom:12px;font-size:11px">
+        <div><div style="font-weight:700;font-size:9px;color:#888;margin-bottom:3px">BILL TO</div><div style="font-weight:600">${i.CustomerName}</div><div>${i.Phone}</div><div>${i.City||''}</div></div>
+        <div><div style="font-weight:700;font-size:9px;color:#888;margin-bottom:3px">VEHICLE</div><div style="font-weight:600">${i.Vehicle} (${i.Year})</div><div>${i.RegNumber} | ${i.FuelType}</div></div>
+      </div>
+      <table class="inv-tbl"><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead><tbody>${svcRows}${ptRows}</tbody></table>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <table style="width:200px;font-size:11px">
+          <tr><td>Subtotal</td><td style="text-align:right">${fmtMoney(i.TotalAmount)}</td></tr>
+          <tr><td>GST (${i.TaxRate}%)</td><td style="text-align:right">${fmtMoney(i.TaxAmount)}</td></tr>
+          <tr><td>Discount</td><td style="text-align:right;color:green">-${fmtMoney(i.Discount)}</td></tr>
+          <tr style="font-weight:700;font-size:13px;color:#1a3a5c;border-top:2px solid #1a3a5c"><td>TOTAL</td><td style="text-align:right">${fmtMoney(i.FinalAmount)}</td></tr>
+        </table>
+      </div>
+      <div style="margin-top:12px;background:#d5eddf;padding:7px;border-radius:5px;text-align:center;font-size:11px;font-weight:600;color:#1e6641">✅ ${i.PayStatus}</div>
+      <p style="font-size:9px;color:#aaa;margin-top:10px;text-align:center">Thank you for choosing VSMS Auto Works!</p>
+    </div>`;
+}
+
+// ── SCHEMA ───────────────────────────────────────────────
+const SCHEMA = [
+  { name:'CUSTOMER', color:'#1a3a5c', fields:[{n:'CustomerID',t:'INT',k:'PK'},{n:'FirstName',t:'VARCHAR(50)',k:''},{n:'LastName',t:'VARCHAR(50)',k:''},{n:'Phone',t:'VARCHAR(15)',k:'UQ'},{n:'Email',t:'VARCHAR(100)',k:'UQ'},{n:'Address',t:'TEXT',k:''},{n:'City',t:'VARCHAR(50)',k:''},{n:'JoinDate',t:'DATE',k:''}]},
+  { name:'VEHICLE', color:'#2980b9', fields:[{n:'VehicleID',t:'INT',k:'PK'},{n:'RegNumber',t:'VARCHAR(20)',k:'UQ'},{n:'Make',t:'VARCHAR(50)',k:''},{n:'Model',t:'VARCHAR(50)',k:''},{n:'Year',t:'YEAR',k:''},{n:'FuelType',t:'ENUM',k:''},{n:'EngineCC',t:'INT',k:''},{n:'Color',t:'VARCHAR(30)',k:''},{n:'Mileage',t:'INT',k:''},{n:'CustomerID',t:'INT',k:'FK'}]},
+  { name:'MECHANIC', color:'#1e6641', fields:[{n:'MechanicID',t:'INT',k:'PK'},{n:'Name',t:'VARCHAR(100)',k:''},{n:'Phone',t:'VARCHAR(15)',k:'UQ'},{n:'Specialization',t:'VARCHAR(100)',k:''},{n:'ExperienceYrs',t:'INT',k:''},{n:'HireDate',t:'DATE',k:''},{n:'Salary',t:'DECIMAL(10,2)',k:''}]},
+  { name:'JOB_CARD', color:'#7d3c98', fields:[{n:'JobCardID',t:'INT',k:'PK'},{n:'VehicleID',t:'INT',k:'FK'},{n:'MechanicID',t:'INT',k:'FK'},{n:'OpenDate',t:'DATETIME',k:''},{n:'CloseDate',t:'DATETIME',k:''},{n:'Status',t:'ENUM',k:''},{n:'Complaint',t:'TEXT',k:''},{n:'DiagNotes',t:'TEXT',k:''}]},
+  { name:'SERVICE', color:'#7d5a00', fields:[{n:'ServiceID',t:'INT',k:'PK'},{n:'ServiceName',t:'VARCHAR(100)',k:'UQ'},{n:'Description',t:'TEXT',k:''},{n:'BaseCharge',t:'DECIMAL(10,2)',k:''},{n:'Duration',t:'INT',k:''}]},
+  { name:'JOB_SERVICE', color:'#c0392b', fields:[{n:'JSID',t:'INT',k:'PK'},{n:'JobCardID',t:'INT',k:'FK'},{n:'ServiceID',t:'INT',k:'FK'},{n:'ActualCharge',t:'DECIMAL(10,2)',k:''},{n:'ServiceDate',t:'DATE',k:''}]},
+  { name:'SPARE_PART', color:'#17a589', fields:[{n:'PartID',t:'INT',k:'PK'},{n:'PartName',t:'VARCHAR(100)',k:''},{n:'PartNumber',t:'VARCHAR(50)',k:'UQ'},{n:'Category',t:'VARCHAR(50)',k:''},{n:'UnitPrice',t:'DECIMAL(10,2)',k:''},{n:'QuantityInStock',t:'INT',k:''},{n:'ReorderLevel',t:'INT',k:''}]},
+  { name:'PARTS_USED', color:'#d35400', fields:[{n:'PUID',t:'INT',k:'PK'},{n:'JobCardID',t:'INT',k:'FK'},{n:'PartID',t:'INT',k:'FK'},{n:'QuantityUsed',t:'INT',k:''},{n:'UnitPrice',t:'DECIMAL(10,2)',k:''}]},
+  { name:'INVOICE', color:'#1a5276', fields:[{n:'InvoiceID',t:'INT',k:'PK'},{n:'JobCardID',t:'INT',k:'FK UQ'},{n:'IssueDate',t:'DATETIME',k:''},{n:'TotalAmount',t:'DECIMAL(10,2)',k:''},{n:'TaxRate',t:'DECIMAL(5,2)',k:''},{n:'TaxAmount',t:'DECIMAL(10,2)',k:''},{n:'Discount',t:'DECIMAL(10,2)',k:''},{n:'FinalAmount',t:'DECIMAL(10,2)',k:''},{n:'PayStatus',t:'ENUM',k:''}]},
+  { name:'PAYMENT', color:'#7b241c', fields:[{n:'PaymentID',t:'INT',k:'PK'},{n:'InvoiceID',t:'INT',k:'FK'},{n:'PayDate',t:'DATETIME',k:''},{n:'AmountPaid',t:'DECIMAL(10,2)',k:''},{n:'PayMode',t:'ENUM',k:''},{n:'TransactionRef',t:'VARCHAR(100)',k:''}]},
+  { name:'APPOINTMENT', color:'#1e8449', fields:[{n:'AppointmentID',t:'INT',k:'PK'},{n:'CustomerID',t:'INT',k:'FK'},{n:'VehicleID',t:'INT',k:'FK'},{n:'PreferredDate',t:'DATE',k:''},{n:'TimeSlot',t:'TIME',k:''},{n:'Status',t:'ENUM',k:''},{n:'Notes',t:'TEXT',k:''}]},
+];
+function renderSchema() {
+  document.getElementById('schema-grid').innerHTML = SCHEMA.map(t => `
+    <div class="st">
+      <div class="sth" style="background:${t.color}">${t.name}</div>
+      ${t.fields.map(f => `<div class="sf ${f.k.includes('PK')?'pk':f.k.includes('FK')?'fk':''}">
+        <span style="font-size:10px">${f.n}${f.k?`<span class="${f.k.includes('PK')?'pk-tag':'fk-tag'}">${f.k}</span>`:''}</span>
+        <span class="ft">${f.t}</span>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── UTIL ─────────────────────────────────────────────────
+function v(id) { return document.getElementById(id)?.value || ''; }
+
+// ── INIT ─────────────────────────────────────────────────
+checkHealth();
+loadDashboard();
+</script>
+</body>
+</html>

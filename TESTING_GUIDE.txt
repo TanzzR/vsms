@@ -1,0 +1,510 @@
+================================================================
+  VSMS — Complete Backend Testing Guide
+  Vehicle Service Management System
+================================================================
+
+PREREQUISITES
+─────────────
+1. MySQL 8.0 running locally
+2. Node.js 18+ installed
+3. curl or Postman installed
+
+================================================================
+STEP 1 — DATABASE SETUP
+================================================================
+
+# Option A: MySQL CLI
+mysql -u root -p < vsms_schema.sql
+
+# Option B: MySQL Workbench
+# Open vsms_schema.sql → Execute All (Ctrl+Shift+Enter)
+
+# Verify tables were created:
+mysql -u root -p vsms_db -e "SHOW TABLES;"
+
+# Expected output:
+# APPOINTMENT, CUSTOMER, INVOICE, JOB_CARD, JOB_SERVICE,
+# MECHANIC, PARTS_USED, PAYMENT, SPARE_PART, SERVICE, VEHICLE
+
+================================================================
+STEP 2 — BACKEND SETUP
+================================================================
+
+cd server/
+cp .env.example .env
+
+# Edit .env — set your MySQL password:
+# DB_PASSWORD=yourpassword
+
+npm install
+npm run dev
+
+# Expected console output:
+# ✅  MySQL connected — vsms_db @ localhost
+# 🚗  VSMS API running on http://localhost:3000
+
+================================================================
+STEP 3 — HEALTH CHECK
+================================================================
+
+curl http://localhost:3000/
+
+# Expected: JSON with status, app name, and list of endpoints
+
+================================================================
+STEP 4 — CUSTOMER TESTS
+================================================================
+
+── CREATE (POST) ──────────────────────────────────────────────
+
+curl -X POST http://localhost:3000/api/customers \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Kiran",
+    "lastName":  "Patel",
+    "phone":     "9555444333",
+    "email":     "kiran@gmail.com",
+    "city":      "Vellore",
+    "address":   "22 Katpadi Road"
+  }'
+
+# Expected: { "success": true, "message": "Customer created", "data": { "CustomerID": 6, ... } }
+
+── GET ALL ────────────────────────────────────────────────────
+
+curl http://localhost:3000/api/customers
+
+── SEARCH ─────────────────────────────────────────────────────
+
+curl "http://localhost:3000/api/customers?search=Rajesh"
+
+── GET ONE ────────────────────────────────────────────────────
+
+curl http://localhost:3000/api/customers/1
+
+# Returns customer + their vehicles
+
+── UPDATE (PUT) ───────────────────────────────────────────────
+
+curl -X PUT http://localhost:3000/api/customers/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Rajesh",
+    "lastName":  "Kumar",
+    "phone":     "9876543210",
+    "email":     "rajesh.updated@gmail.com",
+    "city":      "Chennai",
+    "address":   "15 Anna Nagar"
+  }'
+
+── DELETE (FK protection test) ────────────────────────────────
+
+curl -X DELETE http://localhost:3000/api/customers/1
+
+# Expected ERROR (has vehicles):
+# { "success": false, "error": "Cannot delete: customer has X registered vehicle(s)" }
+
+curl -X DELETE http://localhost:3000/api/customers/6
+# Expected: { "success": true, "message": "Customer 6 deleted" }
+
+── DUPLICATE PHONE TEST ───────────────────────────────────────
+
+curl -X POST http://localhost:3000/api/customers \
+  -H "Content-Type: application/json" \
+  -d '{ "firstName":"Test","lastName":"User","phone":"9876543210" }'
+
+# Expected: 409 Conflict — phone already registered
+
+================================================================
+STEP 5 — VEHICLE TESTS
+================================================================
+
+── CREATE ─────────────────────────────────────────────────────
+
+curl -X POST http://localhost:3000/api/vehicles \
+  -H "Content-Type: application/json" \
+  -d '{
+    "regNumber":   "TN33MN6789",
+    "make":        "Kia",
+    "model":       "Seltos",
+    "year":        2023,
+    "fuelType":    "Petrol",
+    "color":       "White",
+    "engineCC":    1497,
+    "mileage":     5000,
+    "customerId":  3
+  }'
+
+── GET all (filter by customer) ───────────────────────────────
+
+curl "http://localhost:3000/api/vehicles?customerId=1"
+
+── GET one (with service history) ─────────────────────────────
+
+curl http://localhost:3000/api/vehicles/1
+
+── UPDATE mileage ─────────────────────────────────────────────
+
+curl -X PUT http://localhost:3000/api/vehicles/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "make":"Maruti Suzuki","model":"Swift Dzire","year":2021,
+    "fuelType":"Petrol","color":"Silver","engineCC":1197,"mileage":45000
+  }'
+
+================================================================
+STEP 6 — MECHANIC TESTS
+================================================================
+
+curl -X POST http://localhost:3000/api/mechanics \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name":           "Ravi Kumar",
+    "phone":          "9123000111",
+    "specialization": "Diesel & Turbo",
+    "experienceYrs":  7,
+    "hireDate":       "2024-01-01",
+    "salary":         30000
+  }'
+
+curl http://localhost:3000/api/mechanics
+# Returns each mechanic with totalJobs, completedJobs, activeJobs
+
+================================================================
+STEP 7 — JOB CARD WORKFLOW (Most Important — Follow in Order)
+================================================================
+
+── Step 7.1: Open a new job card ──────────────────────────────
+
+curl -X POST http://localhost:3000/api/jobcards \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vehicleId":  3,
+    "mechanicId": 1,
+    "complaint":  "Engine making knocking noise at startup",
+    "diagNotes":  "Initial check: valve clearance out of spec"
+  }'
+
+# Note the JobCardID returned (e.g., 6)
+
+── Step 7.2: Add a service to the job card ────────────────────
+
+curl -X POST http://localhost:3000/api/jobcards/6/services \
+  -H "Content-Type: application/json" \
+  -d '{ "serviceId": 1 }'
+
+# Add another service:
+curl -X POST http://localhost:3000/api/jobcards/6/services \
+  -H "Content-Type: application/json" \
+  -d '{ "serviceId": 5, "actualCharge": 1700 }'
+
+── Step 7.3: Add parts to the job card ────────────────────────
+
+curl -X POST http://localhost:3000/api/jobcards/6/parts \
+  -H "Content-Type: application/json" \
+  -d '{ "partId": 1, "quantityUsed": 1 }'
+
+# Check stock was reduced:
+curl http://localhost:3000/api/spareparts/1
+# QuantityInStock should be reduced by 1 (trigger fired)
+
+# Test insufficient stock:
+curl -X POST http://localhost:3000/api/jobcards/6/parts \
+  -H "Content-Type: application/json" \
+  -d '{ "partId": 5, "quantityUsed": 999 }'
+# Expected: 409 — Insufficient stock
+
+── Step 7.4: View full job card details ───────────────────────
+
+curl http://localhost:3000/api/jobcards/6
+# Returns: job card + vehicle + customer + mechanic + services + parts + totals
+
+── Step 7.5: Update status to In-Progress ─────────────────────
+
+curl -X PATCH http://localhost:3000/api/jobcards/6/status \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "In-Progress", "diagNotes": "Valve adjustment done, testing engine" }'
+
+── Step 7.6: Complete the job ─────────────────────────────────
+
+curl -X PATCH http://localhost:3000/api/jobcards/6/status \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "Completed" }'
+
+── Step 7.7: Duplicate service test ───────────────────────────
+
+curl -X POST http://localhost:3000/api/jobcards/6/services \
+  -H "Content-Type: application/json" \
+  -d '{ "serviceId": 1 }'
+# Expected: 409 — Service already added to this job card
+
+================================================================
+STEP 8 — INVOICE TESTS
+================================================================
+
+── Generate invoice for completed job card ────────────────────
+
+curl -X POST http://localhost:3000/api/invoices \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jobCardId": 6,
+    "taxRate":   18,
+    "discount":  100,
+    "payMode":   "UPI"
+  }'
+
+# Expected:
+# {
+#   "success": true,
+#   "data": {
+#     "InvoiceID": 3,
+#     "totalAmount": 3399,
+#     "taxAmount":   611.82,
+#     "discount":    100,
+#     "finalAmount": 3910.82
+#   }
+# }
+
+── Try invoicing a Pending job (should fail) ──────────────────
+
+curl -X POST http://localhost:3000/api/invoices \
+  -H "Content-Type: application/json" \
+  -d '{ "jobCardId": 2 }'
+# Expected: 400 — Job card must be Completed before invoicing
+
+── Try duplicate invoice (should fail) ────────────────────────
+
+curl -X POST http://localhost:3000/api/invoices \
+  -H "Content-Type: application/json" \
+  -d '{ "jobCardId": 6 }'
+# Expected: 409 — Invoice already generated
+
+── Get all invoices ───────────────────────────────────────────
+
+curl http://localhost:3000/api/invoices
+
+── Get invoice with line items ────────────────────────────────
+
+curl http://localhost:3000/api/invoices/3
+
+================================================================
+STEP 9 — SPARE PARTS / INVENTORY TESTS
+================================================================
+
+── Add new part ───────────────────────────────────────────────
+
+curl -X POST http://localhost:3000/api/spareparts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "partName":         "Fuel Filter",
+    "partNumber":       "FF-MZK-2022",
+    "category":         "Filters",
+    "unitPrice":        350,
+    "quantityInStock":  25,
+    "reorderLevel":     8
+  }'
+
+── Restock a part ─────────────────────────────────────────────
+
+curl -X PATCH http://localhost:3000/api/spareparts/3/restock \
+  -H "Content-Type: application/json" \
+  -d '{ "quantity": 20 }'
+
+── Get low stock parts ────────────────────────────────────────
+
+curl "http://localhost:3000/api/spareparts?lowstock=true"
+
+================================================================
+STEP 10 — APPOINTMENT TESTS
+================================================================
+
+curl -X POST http://localhost:3000/api/appointments \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId":    2,
+    "vehicleId":     2,
+    "preferredDate": "2024-12-15",
+    "timeSlot":      "09:30",
+    "notes":         "Brake check after AC service"
+  }'
+
+curl "http://localhost:3000/api/appointments?status=Booked"
+curl "http://localhost:3000/api/appointments?date=2024-12-15"
+
+# Confirm appointment:
+curl -X PATCH http://localhost:3000/api/appointments/1/status \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "Confirmed" }'
+
+================================================================
+STEP 11 — REPORTS TESTS
+================================================================
+
+curl http://localhost:3000/api/reports/dashboard
+# Returns all key stats in one shot
+
+curl http://localhost:3000/api/reports/revenue
+# Monthly revenue breakdown
+
+curl http://localhost:3000/api/reports/lowstock
+# Parts below reorder level
+
+curl http://localhost:3000/api/reports/mechanic-performance
+# Jobs completed per mechanic with avg days
+
+curl http://localhost:3000/api/reports/service-popularity
+# Most-used services with revenue
+
+================================================================
+STEP 12 — MYSQL VERIFICATION QUERIES
+================================================================
+
+# Run these in MySQL Workbench or CLI after running the API:
+
+# 1. See all job cards with customer and vehicle:
+mysql -u root -p vsms_db -e "
+SELECT JC.JobCardID, CONCAT(C.FirstName,' ',C.LastName) AS Customer,
+       V.RegNumber, JC.Status, JC.Complaint
+FROM JOB_CARD JC
+JOIN VEHICLE V ON JC.VehicleID=V.VehicleID
+JOIN CUSTOMER C ON V.CustomerID=C.CustomerID
+ORDER BY JC.JobCardID;"
+
+# 2. Verify trigger — check stock levels:
+mysql -u root -p vsms_db -e "
+SELECT PartName, QuantityInStock, ReorderLevel FROM SPARE_PART;"
+
+# 3. Invoice summary view:
+mysql -u root -p vsms_db -e "SELECT * FROM vw_invoice_summary;"
+
+# 4. Low stock view:
+mysql -u root -p vsms_db -e "SELECT * FROM vw_low_stock;"
+
+# 5. Revenue by month:
+mysql -u root -p vsms_db -e "
+SELECT DATE_FORMAT(IssueDate,'%Y-%m') AS Month,
+       SUM(FinalAmount) AS Revenue
+FROM INVOICE GROUP BY Month;"
+
+================================================================
+STEP 13 — CONNECTING FRONTEND
+================================================================
+
+# In vsms_app.html, replace the in-memory engine with real API calls.
+# Replace any fetch() mock with:
+
+const API = 'http://localhost:3000/api';
+
+// Example: Load customers
+async function loadCustomers() {
+  const res  = await fetch(`${API}/customers`);
+  const json = await res.json();
+  return json.data;
+}
+
+// Example: Add customer
+async function addCustomer(formData) {
+  const res = await fetch(`${API}/customers`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(formData)
+  });
+  return await res.json();
+}
+
+================================================================
+COMMON ERRORS & FIXES
+================================================================
+
+ERROR: ER_ACCESS_DENIED_ERROR
+FIX:   Check DB_USER and DB_PASSWORD in .env
+
+ERROR: ECONNREFUSED 3306
+FIX:   Start MySQL — "sudo service mysql start" (Linux)
+                   — Start MySQL from System Preferences (Mac)
+                   — Start MySQL from Services (Windows)
+
+ERROR: ER_NO_SUCH_TABLE
+FIX:   Run vsms_schema.sql — tables not created yet
+
+ERROR: 409 Conflict on FK
+FIX:   This is correct behavior — remove child records first
+
+ERROR: Module not found: mysql2
+FIX:   cd server && npm install
+
+================================================================
+API REFERENCE SUMMARY
+================================================================
+
+CUSTOMERS
+  GET    /api/customers              — list all
+  GET    /api/customers?search=name  — search
+  GET    /api/customers/:id          — one + vehicles
+  POST   /api/customers              — create
+  PUT    /api/customers/:id          — update
+  DELETE /api/customers/:id          — delete (FK guarded)
+
+VEHICLES
+  GET    /api/vehicles               — list all
+  GET    /api/vehicles?customerId=1  — filter by owner
+  GET    /api/vehicles/:id           — one + service history
+  POST   /api/vehicles               — register
+  PUT    /api/vehicles/:id           — update
+  DELETE /api/vehicles/:id           — delete (FK guarded)
+
+MECHANICS
+  GET    /api/mechanics              — list + job stats
+  POST   /api/mechanics              — add
+  PUT    /api/mechanics/:id          — update
+  DELETE /api/mechanics/:id          — remove
+
+APPOINTMENTS
+  GET    /api/appointments           — list all
+  GET    /api/appointments?status=Booked — filter
+  POST   /api/appointments           — book
+  PATCH  /api/appointments/:id/status — update status
+  DELETE /api/appointments/:id       — cancel
+
+JOB CARDS
+  GET    /api/jobcards               — list all
+  GET    /api/jobcards?status=Pending — filter
+  GET    /api/jobcards/:id           — full details + services + parts
+  POST   /api/jobcards               — open new job card
+  PATCH  /api/jobcards/:id/status    — update status
+  POST   /api/jobcards/:id/services  — add service
+  DELETE /api/jobcards/:id/services/:jsid — remove service
+  POST   /api/jobcards/:id/parts     — add part (triggers stock reduction)
+  DELETE /api/jobcards/:id           — delete (FK guarded)
+
+SERVICES
+  GET    /api/services               — list + usage stats
+  POST   /api/services               — add
+  PUT    /api/services/:id           — update
+  DELETE /api/services/:id           — delete
+
+SPARE PARTS
+  GET    /api/spareparts             — list
+  GET    /api/spareparts?lowstock=true — low stock only
+  POST   /api/spareparts             — add part
+  PUT    /api/spareparts/:id         — update
+  PATCH  /api/spareparts/:id/restock — add stock
+  DELETE /api/spareparts/:id         — delete
+
+INVOICES
+  GET    /api/invoices               — list all
+  GET    /api/invoices/:id           — full invoice + line items
+  POST   /api/invoices               — generate (job must be Completed)
+  PATCH  /api/invoices/:id/status    — update payment status
+
+PAYMENTS
+  GET    /api/payments               — list all
+  POST   /api/payments               — record payment
+
+REPORTS
+  GET    /api/reports/dashboard           — all KPIs
+  GET    /api/reports/revenue             — monthly revenue
+  GET    /api/reports/lowstock            — low stock parts
+  GET    /api/reports/mechanic-performance
+  GET    /api/reports/service-popularity
+================================================================
